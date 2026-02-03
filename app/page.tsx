@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import AudioRecorder from "@/components/AudioRecorder";
+import BatchAudioRecorder from "@/components/BatchAudioRecorder";
 
 export default function Home() {
   const [transcript, setTranscript] = useState<string>("");
   const [isTranscribing, setIsTranscribing] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [mode, setMode] = useState<"single" | "batch">("single");
 
   const handleTranscript = (text: string) => {
     setTranscript(text);
@@ -125,16 +127,59 @@ export default function Home() {
       {/* Main Content */}
       <section className="px-4 sm:px-6 lg:px-8 pb-20">
         <div className="max-w-4xl mx-auto">
-          {/* Audio Recorder Component */}
+          {/* Mode Toggle */}
           <div className="mb-8">
-            <AudioRecorder
-              onTranscript={handleTranscript}
-              onTranscribing={setIsTranscribing}
-            />
+            <div className="flex items-center justify-center gap-4 p-1 bg-slate-100 rounded-xl w-fit mx-auto">
+              <button
+                onClick={() => setMode("single")}
+                className={`px-6 py-2.5 rounded-lg font-medium transition-all ${
+                  mode === "single"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                  </svg>
+                  单文件转录
+                </div>
+              </button>
+              <button
+                onClick={() => setMode("batch")}
+                className={`px-6 py-2.5 rounded-lg font-medium transition-all ${
+                  mode === "batch"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  批量转录
+                </div>
+              </button>
+            </div>
           </div>
 
-          {/* Transcription Result */}
-          {(transcript || isTranscribing) && (
+          {/* Audio Recorder Component */}
+          <div className="mb-8">
+            {mode === "single" ? (
+              <AudioRecorder
+                onTranscript={handleTranscript}
+                onTranscribing={setIsTranscribing}
+              />
+            ) : (
+              <BatchAudioRecorder
+                onTranscript={handleTranscript}
+                onTranscribing={setIsTranscribing}
+              />
+            )}
+          </div>
+
+          {/* Transcription Result - only show in single mode */}
+          {mode === "single" && (transcript || isTranscribing) && (
             <div className="result-card">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
