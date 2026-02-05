@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import JSZip from "jszip";
 
 interface AudioFile {
@@ -26,7 +26,7 @@ export default function BatchAudioRecorder({
   const [globalTranscribing, setGlobalTranscribing] = useState(false);
   const [completedCount, setCompletedCount] = useState(0);
   const [error, setError] = useState<string>("");
-  const fileInputRef = useState<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -322,7 +322,7 @@ ${audioFile.transcript || "无内容"}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onClick={() =>
-            !globalTranscribing && fileInputRef[0]?.click()
+            !globalTranscribing && fileInputRef.current?.click()
           }
           className={`upload-zone ${isDragging ? "dragging" : ""} ${
             globalTranscribing ? "opacity-50 cursor-not-allowed" : ""
@@ -351,7 +351,7 @@ ${audioFile.transcript || "无内容"}
         </div>
 
         <input
-          ref={(el) => (fileInputRef[0] = el)}
+          ref={fileInputRef}
           type="file"
           accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm"
           multiple
