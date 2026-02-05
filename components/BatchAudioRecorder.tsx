@@ -144,7 +144,7 @@ export default function BatchAudioRecorder({
         prev.map((af) =>
           af.id === audioFile.id
             ? {
-                af,
+                ...af,
                 status: "error",
                 error: err instanceof Error ? err.message : String(err),
               }
